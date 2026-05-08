@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+:root {
+  --bg-color: #0d1117;
+  --card-bg: #161b22;
+  --input-bg: #0d1117;
+  --text-primary: #e6edf3;
+  --text-secondary: #8b949e;
+  --accent-color: #58a6ff;
+  --border-color: #30363d;
+  --border-hover: #8b949e;
+  --success-color: #3fb950;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem 1.5rem;
+  height: 100vh; /* Locks body to exactly the tab's viewport height */
+  line-height: 1.5;
+  overflow: hidden; /* Prevents full page scroll, lets textboxes handle it */
+}
+
+#root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Enclosed Card UI (Now flexes to fill height) */
+.converter-card {
+  width: 100%;
+  max-width: 650px;
+  height: 100%; /* Stretches to fill the height provided by the body */
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.header { text-align: center; margin-bottom: 0.5rem; flex-shrink: 0; }
+h1 { font-weight: 600; font-size: 1.75rem; margin-bottom: 0.25rem; }
+p.subtitle { color: var(--text-secondary); font-size: 0.95rem; }
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* Specialized input group for text editors to allow growing vertically */
+.input-group.editor-group {
+  flex: 1 1 0; /* Grow to take up remaining vertical space */
+  min-height: 0; /* Allows proper flex scrolling */
+}
+
+label { font-size: 0.9rem; color: var(--text-secondary); font-weight: 500; padding-left: 0.25rem; }
+
+/* Custom Dropdown Styling */
+.custom-select-wrapper {
+  position: relative;
+  user-select: none;
+  width: 100%;
+}
+
+.custom-select-display {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.85rem 1.25rem;
+  cursor: pointer;
+  font-size: 1.05rem;
+  transition: all 0.2s ease;
+}
+
+.custom-select-display:hover { border-color: var(--border-hover); }
+.custom-select-wrapper.open .custom-select-display {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+
+/* Options Wrapper */
+.custom-select-options {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  z-index: 10;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  display: none;
+}
+
+.custom-select-options > .custom-option:first-child { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.custom-select-options > .custom-option:last-child { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+
+.custom-select-wrapper.open .custom-select-options { display: block; }
+
+.custom-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  cursor: pointer;
+  transition: background-color 0.1s ease;
+  position: relative;
+}
+.custom-option:hover { background-color: var(--border-color); }
+.custom-option.selected > .opt-name { color: var(--accent-color); font-weight: 500; }
+
+.opt-example { color: var(--text-secondary); }
+.custom-option:hover > .opt-example { color: var(--text-primary); }
+
+/* Hover Dropdown Menu for Zalgo */
+.has-submenu { position: relative; }
+.has-submenu > .opt-name::after {
+  content: " ▶";
+  font-size: 0.75em;
+  opacity: 0.6;
+}
+
+.submenu {
+  display: none;
+  position: absolute;
+  left: 100%;
+  top: -1px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  min-width: 260px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+  z-index: 20;
+}
+.submenu > .custom-option:first-child { border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.submenu > .custom-option:last-child { border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+
+.submenu.show-submenu { display: block; }
+
+/* Rich Text Editor Styling */
+.editor {
+  width: 100%;
+  flex: 1; /* Automatically stretches to bounds inside editor-group */
+  height: 100%;
+  background-color: var(--input-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.25rem;
+  font-size: 1.1rem;
+  font-family: inherit;
+  overflow-y: auto;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.editor:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+}
+.editor:empty::before {
+  content: attr(data-placeholder);
+  color: #484f58;
+  pointer-events: none;
+}
+
+.editor::-webkit-scrollbar { width: 8px; }
+.editor::-webkit-scrollbar-track { background: transparent; }
+.editor::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+/* Toolbar between boxes */
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin: -0.25rem 0.25rem -0.25rem 0;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.icon-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+  background: #21262d;
+}
+
+/* Inverted Mode for Bold Button Active State */
+.icon-btn.active {
+  background: var(--text-primary);
+  color: var(--card-bg);
+  border-color: var(--text-primary);
+}
+.icon-btn.active:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+}
+
+.icon-btn:active { transform: scale(0.92); }
+
+/* Copied Tooltip */
+.icon-btn::after {
+  content: "Copied!";
+  position: absolute;
+  top: -32px;
+  background: var(--text-primary);
+  color: var(--bg-color);
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  transform: translateY(5px);
+  font-weight: 600;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  white-space: nowrap;
+}
+.icon-btn.copied::after { opacity: 1; transform: translateY(0); }
