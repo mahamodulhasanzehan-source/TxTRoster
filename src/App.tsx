@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Bold, Copy, Check, Layers } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 
 // --- Constants & Maps ---
 const stdUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -119,6 +120,14 @@ export default function App() {
   const [isBoldActive, setIsBoldActive] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const [zalgoSeed, setZalgoSeed] = useState(0);
+  const [splashStyleId, setSplashStyleId] = useState<string | null>(null);
+  const [buttonSplash, setButtonSplash] = useState<string | null>(null);
+
+  const triggerButtonSplash = (id: string, callback: () => void) => {
+    setButtonSplash(id);
+    setTimeout(() => setButtonSplash(null), 400);
+    callback();
+  };
   
   const inputRef = useRef<HTMLDivElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -288,6 +297,17 @@ export default function App() {
 
   const activeOption = getActiveOption();
 
+  const handleSelectOption = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setActiveMode(id);
+    setSplashStyleId(id);
+    setTimeout(() => {
+      setIsDropdownOpen(false);
+      setOpenSubmenu(null);
+      setSplashStyleId(null);
+    }, 250);
+  };
+
   return (
       <div className="converter-card">
         <div className="header">
@@ -313,47 +333,77 @@ export default function App() {
               <span className="opt-name">{activeOption.name}</span>
               <span className="opt-example">{activeOption.ex}</span>
             </div>
-            <div className="custom-select-options">
-              {styleOptions.map((opt) => (
-                opt.isGroup ? (
-                  <div key={opt.id} className="custom-option has-submenu" onMouseEnter={() => setOpenSubmenu(opt.id)}>
-                    <span className="opt-name">{opt.name}</span>
-                    <span className="opt-example">{opt.ex}</span>
-                    <div className={`submenu ${openSubmenu === opt.id ? 'show-submenu' : ''}`}>
-                      {opt.subOptions?.map(sub => (
-                        <div 
-                          key={sub.id} 
-                          className={`custom-option ${activeMode === sub.id ? 'selected' : ''}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveMode(sub.id);
-                            setIsDropdownOpen(false);
-                            setOpenSubmenu(null);
-                          }}
-                        >
-                          <span className="opt-name">{sub.name}</span>
-                          <span className="opt-example">{sub.ex}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <div 
-                    key={opt.id} 
-                    className={`custom-option ${activeMode === opt.id ? 'selected' : ''}`}
-                    onMouseEnter={() => setOpenSubmenu(null)}
-                    onClick={() => {
-                      setActiveMode(opt.id);
-                      setIsDropdownOpen(false);
-                      setOpenSubmenu(null);
-                    }}
-                  >
-                    <span className="opt-name">{opt.name}</span>
-                    <span className="opt-example">{opt.ex}</span>
-                  </div>
-                )
-              ))}
-            </div>
+            <AnimatePresence>
+              {isDropdownOpen && (
+                <motion.div 
+                  className="custom-select-options"
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {styleOptions.map((opt) => (
+                    opt.isGroup ? (
+                      <div key={opt.id} className="custom-option has-submenu" onMouseEnter={() => setOpenSubmenu(opt.id)}>
+                        <span className="opt-name">{opt.name}</span>
+                        <span className="opt-example">{opt.ex}</span>
+                        <AnimatePresence>
+                          {openSubmenu === opt.id && (
+                            <motion.div 
+                              className="submenu"
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: -10 }}
+                              transition={{ duration: 0.2 }}
+                              style={{ display: 'block' }}
+                            >
+                              {opt.subOptions?.map(sub => (
+                                <div 
+                                  key={sub.id} 
+                                  className={`custom-option ${activeMode === sub.id ? 'selected' : ''}`}
+                                  onClick={(e) => handleSelectOption(sub.id, e)}
+                                  style={{ position: 'relative', overflow: 'hidden' }}
+                                >
+                                  {splashStyleId === sub.id && (
+                                    <motion.div
+                                      initial={{ scale: 0, opacity: 0.4 }}
+                                      animate={{ scale: 4, opacity: 0 }}
+                                      transition={{ duration: 0.4 }}
+                                      style={{ position: 'absolute', top: '50%', left: '50%', width: 100, height: 100, backgroundColor: 'var(--accent-color)', borderRadius: '50%', transformOrigin: 'center center', marginLeft: -50, marginTop: -50, pointerEvents: 'none' }}
+                                    />
+                                  )}
+                                  <span className="opt-name">{sub.name}</span>
+                                  <span className="opt-example">{sub.ex}</span>
+                                </div>
+                              ))}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    ) : (
+                      <div 
+                        key={opt.id} 
+                        className={`custom-option ${activeMode === opt.id ? 'selected' : ''}`}
+                        onMouseEnter={() => setOpenSubmenu(null)}
+                        onClick={() => handleSelectOption(opt.id)}
+                        style={{ position: 'relative', overflow: 'hidden' }}
+                      >
+                        {splashStyleId === opt.id && (
+                          <motion.div
+                            initial={{ scale: 0, opacity: 0.4 }}
+                            animate={{ scale: 4, opacity: 0 }}
+                            transition={{ duration: 0.4 }}
+                            style={{ position: 'absolute', top: '50%', left: '50%', width: 100, height: 100, backgroundColor: 'var(--accent-color)', borderRadius: '50%', transformOrigin: 'center center', marginLeft: -50, marginTop: -50, pointerEvents: 'none' }}
+                          />
+                        )}
+                        <span className="opt-name">{opt.name}</span>
+                        <span className="opt-example">{opt.ex}</span>
+                      </div>
+                    )
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
 
@@ -372,30 +422,71 @@ export default function App() {
         {/* Toolbar */}
         <div className="toolbar">
           {activeMode.startsWith('zalgo') && (
-            <button 
-              onClick={handleStackZalgo}
+            <motion.button 
+              whileTap={{ scale: 0.85 }}
+              onClick={() => triggerButtonSplash('zalgo', handleStackZalgo)}
               className="icon-btn"
               title="Stack Zalgo effect (applies Zalgo over current output)"
+              style={{ position: 'relative', overflow: 'hidden' }}
             >
+              <AnimatePresence>
+                {buttonSplash === 'zalgo' && (
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0.5 }}
+                    animate={{ scale: 3, opacity: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4 }}
+                    style={{ position: 'absolute', top: '50%', left: '50%', width: 40, height: 40, backgroundColor: 'var(--accent-color)', borderRadius: '50%', transformOrigin: 'center center', marginLeft: -20, marginTop: -20, pointerEvents: 'none' }}
+                  />
+                )}
+              </AnimatePresence>
               <Layers size={18} strokeWidth={2.5} />
-            </button>
+            </motion.button>
           )}
 
-          <button 
-            onClick={handleBold}
+          <motion.button 
+            whileTap={{ scale: 0.85 }}
+            onClick={() => triggerButtonSplash('bold', handleBold)}
             className={`icon-btn ${isBoldActive ? 'active' : ''}`}
             title="Bold Text (Ctrl+B)"
+            style={{ position: 'relative', overflow: 'hidden' }}
           >
+            <AnimatePresence>
+              {buttonSplash === 'bold' && (
+                <motion.div
+                  initial={{ scale: 0, opacity: 0.5 }}
+                  animate={{ scale: 3, opacity: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.4 }}
+                  style={{ position: 'absolute', top: '50%', left: '50%', width: 40, height: 40, backgroundColor: isBoldActive ? 'var(--bg-color)' : 'var(--text-primary)', borderRadius: '50%', transformOrigin: 'center center', marginLeft: -20, marginTop: -20, pointerEvents: 'none' }}
+                />
+              )}
+            </AnimatePresence>
             <Bold size={18} strokeWidth={2.5} />
-          </button>
+          </motion.button>
           
-          <button 
-            onClick={handleCopy}
+          <motion.button 
+            whileTap={{ scale: 0.85 }}
+            onClick={() => triggerButtonSplash('copy', handleCopy)}
             className={`icon-btn ${isCopied ? 'copied' : ''}`}
             title="Copy Converted Output"
+            style={{ position: 'relative', overflow: 'visible' }} // visible for the "Copied!" tooltip
           >
+            <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', borderRadius: 8, pointerEvents: 'none' }}>
+              <AnimatePresence>
+                {buttonSplash === 'copy' && (
+                  <motion.div
+                    initial={{ scale: 0, opacity: 0.5 }}
+                    animate={{ scale: 3, opacity: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4 }}
+                    style={{ position: 'absolute', top: '50%', left: '50%', width: 40, height: 40, backgroundColor: 'var(--success-color)', borderRadius: '50%', transformOrigin: 'center center', marginLeft: -20, marginTop: -20, pointerEvents: 'none' }}
+                  />
+                )}
+              </AnimatePresence>
+            </div>
             {isCopied ? <Check size={18} strokeWidth={2} stroke="var(--success-color)" /> : <Copy size={18} strokeWidth={2} />}
-          </button>
+          </motion.button>
         </div>
 
         {/* Output Section */}
