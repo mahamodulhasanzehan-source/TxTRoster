@@ -114,6 +114,7 @@ function applyZalgo(char: string, level: number, index: number, seedOffset: numb
 
 // --- Main Component ---
 export default function App() {
+  // Text Mode state
   const [activeMode, setActiveMode] = useState('small');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [openSubmenu, setOpenSubmenu] = useState<string | null>(null);
