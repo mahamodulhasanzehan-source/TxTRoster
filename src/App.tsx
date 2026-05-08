@@ -310,6 +310,7 @@ export default function App() {
 
   return (
       <div className="converter-card">
+        {/* Top Header */}
         <div className="header">
           <h1>Text Style Generator</h1>
           <p className="subtitle">Convert your text into amazing custom styles</p>
